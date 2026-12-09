@@ -1,0 +1,7 @@
+{
+  "name": "base-mode",
+  "owner": { "name": "jokyu yukihito" },
+  "plugins": [
+    { "name": "base", "source": "./" }
+  ]
+}
