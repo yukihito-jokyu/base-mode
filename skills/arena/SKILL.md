@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 1. 各候補が作る成果物を書く。
 2. ルーブリックを作る。*この*タスクで何をもって成功とするかを示す、具体的で採点できる基準を 3〜6 個挙げる。これはフェーズ D で選ぶ側が使う道具で、候補に見せるのはタスクだけである。
-3. `~/.claude/rules/pstack-models.md` の `arena runners` の行からランナーを選ぶ。デフォルトは `fable high`、`opus high`、`inherit-parent` である。値 `<model> <effort>` は、`Agent` 呼び出しの `model` と `effort` に読み替える。`auto` または `inherit-parent` のエントリは親のモデルを指すので、`model` を省略し、`general-purpose` を起動する。Claude 以外のモデル（`gemini-*` など）のエントリは、`model` を省略してセッションのモデルで動かし、そのことを伝える。Agent ツールが値を拒否したら、同じファミリーで最も近い有効な値を使うか、その席をなくす。ランナーは少なくとも 2 つ残し、そうしたことを伝える。ファミリーは `model` の値（`opus`、`sonnet`、`haiku`、`fable`）で決まる。設計の方向がいくつもあるときはランナーを増やす。判断よりも生成量がものを言う仕事なら、同じモデルを複数動かす。**base-mode** スキル（`${CLAUDE_PLUGIN_ROOT}/skills/base-mode/SKILL.md`）のサブエージェントの節に従い、各サブエージェントの推論レベルを選ぶ。
+3. `~/.claude/rules/pstack-models.md` の `arena runners` の行からランナーを選ぶ。デフォルトは `fable high`、`opus high`、`agy gemini-4-neon-xhigh` である。値 `<model> <effort>` は、`Agent` 呼び出しの `model` と `effort` に読み替える。`auto` または `inherit-parent` のエントリは親のモデルを指すので、`model` を省略し、`general-purpose` を起動する。`agy <モデル ID>` のエントリは、**base-mode** スキルの「agy の席」の手順で動かす（使えなければ agy の Opus 5.5、次に Claude Code に下がる）。それ以外の Claude 以外のモデル（`gemini-*` など）のエントリは、`model` を省略してセッションのモデルで動かし、そのことを伝える。Agent ツールが値を拒否したら、同じファミリーで最も近い有効な値を使うか、その席をなくす。ランナーは少なくとも 2 つ残し、そうしたことを伝える。ファミリーは `model` の値（`opus`、`sonnet`、`haiku`、`fable`）で決まる。`agy` のエントリでは、モデル ID から推論レベルを除いたもの（`gemini-4-neon`、`claude-opus-5-5` など）がファミリーで、`gemini-*` は Google、`claude-*` は Claude のベンダーとみなす。設計の方向がいくつもあるときはランナーを増やす。判断よりも生成量がものを言う仕事なら、同じモデルを複数動かす。**base-mode** スキル（`${CLAUDE_PLUGIN_ROOT}/skills/base-mode/SKILL.md`）のサブエージェントの節に従い、各サブエージェントの推論レベルを選ぶ。
 4. **principle-separate-before-serializing-shared-state** スキル（`${CLAUDE_PLUGIN_ROOT}/skills/principle-separate-before-serializing-shared-state/SKILL.md`）に従い、候補ごとに専用の出力場所を用意する（可能なら git ワークツリー、そうでなければ `/tmp/arena-<slug>/candidate-<n>/`）。
 
 ## フェーズ B: 展開
@@ -25,7 +25,7 @@ N 個のサブエージェントを、1 つのメッセージで一斉に起動�
 
 ## フェーズ C: 別ベンダーによる審査
 
-フェーズ B の候補がすべて完了したら、`~/.claude/rules/pstack-models.md` の `arena cross-judge pool` の行から、読み取り専用の審査員を、`subagent_type: "Explore"` で 1 人起動する。`Explore` でも `Bash` は使えるので、ブリーフに「ファイルを編集しないこと」と書き、審査の後に `git status` で変更がないことを確かめる。デフォルトは `opus high`、`inherit-parent` である。親と同じベンダーの審査員は選ばない。この確認では Fable も Claude とみなす。したがって、別ベンダーの最初のエントリを使うことになる。Claude Code で選べるのは Claude のモデルだけなので、別ベンダーのエントリがなければ最初のエントリを使い、別ベンダーで審査できなかったことを伝える。`auto` または `inherit-parent` のエントリは親のモデルを指す。親のモデルがわからなければ、実在する最初のエントリを使い、ベンダーを確認しなかったことを伝える。Agent ツールが値を拒否したら、同じファミリーで最も近い有効な値、次に条件に合う次のエントリを試し、なければ審査員を省き、そうしたことを伝える。あなたがフェーズ D で候補を読んでいる間に、審査員は、パスのラベルだけで示された各候補をルーブリックの基準ごとに採点し、ベースを推奨する。
+フェーズ B の候補がすべて完了したら、`~/.claude/rules/pstack-models.md` の `arena cross-judge pool` の行から、読み取り専用の審査員を、`subagent_type: "Explore"` で 1 人起動する。`Explore` でも `Bash` は使えるので、ブリーフに「ファイルを編集しないこと」と書き、審査の後に `git status` で変更がないことを確かめる。デフォルトは `opus high`、`agy gemini-4-neon-xhigh` である。親と同じベンダーの審査員は選ばない。この確認では Fable も Claude とみなす。したがって、別ベンダーの最初のエントリを使うことになる。`agy` のエントリは、**base-mode** スキルの「agy の席」の手順で動かす。そこで agy の Opus 5.5 か Claude Code に下がったら、別ベンダーで審査できなかったことを伝える。別ベンダーのエントリがなければ最初のエントリを使い、別ベンダーで審査できなかったことを伝える。`auto` または `inherit-parent` のエントリは親のモデルを指す。親のモデルがわからなければ、実在する最初のエントリを使い、ベンダーを確認しなかったことを伝える。Agent ツールが値を拒否したら、同じファミリーで最も近い有効な値、次に条件に合う次のエントリを試し、なければ審査員を省き、そうしたことを伝える。あなたがフェーズ D で候補を読んでいる間に、審査員は、パスのラベルだけで示された各候補をルーブリックの基準ごとに採点し、ベースを推奨する。
 
 ## フェーズ D: ベースを選ぶ
 
