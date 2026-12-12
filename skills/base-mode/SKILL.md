@@ -83,7 +83,7 @@ disable-model-invocation: true
 
 **プレイブックのステップの中で直接起動するサブエージェントには、必ず `subagent_type: "base:base-agent"` を使う。** プレイブックそのものは、`/base-mode` を受け取ったチャットが実行する。振り分け先のワークフロースキル（`interrogate`、`swarm`）は、自分の `subagent_type` を指定している。その指定に従う。
 
-**すべての `Agent` 呼び出しのデフォルト。** `run_in_background` は指定しない（サブエージェントはデフォルトでバックグラウンドで動き、終わると通知する）。`Explore` ではなく書き込めるエージェントで動かし（`Explore` は読み取り専用で、`general-purpose` ならセッションの MCP サーバーをそのまま使える）、コンテキストは本文に展開せずファイルへの参照で渡す。モデルは、Project ワーカーも含めてロールごとに、`Agent` 呼び出しの `model`（`opus`、`sonnet`、`haiku`、`fable` のいずれか）と `effort` で明示する。ロールの値 `<model> <effort>`（例: `opus high`）は、`model: "opus"` と `effort: "high"` に読み替える。`/base-init` は `~/.claude/rules/pstack-models.md` を書き出す。そのロールごとの行は、下のデフォルトと、振り分け先のスキル（`arena`、`swarm`、`interrogate`）のロールのモデルを上書きする。行のないロールはデフォルトのままにする。`inherit-parent` または `auto` の行があれば、そのロールは親のモデルで動かす。つまり `model` を省略し、`general-purpose` を起動する（`base-agent` のデフォルトは Opus 5.5 なので使わない）。コードのプレイブックはそれぞれ自分の行（`feature, refactoring`、`bug-fix`、`perf-issue`、`hillclimb`）を読み、文章と判断は `judgment and prose` を、些細な機械的編集は `swarm workers` を読む。ルールに `# defaults: 4` の行がなければ、古いセットアップで書かれたものである。その場合もルールの行には従い、`/base-init` を再実行するよう、セッションごとに一度ユーザーに伝える。
+**すべての `Agent` 呼び出しのデフォルト。** `run_in_background` は指定しない（サブエージェントはデフォルトでバックグラウンドで動き、終わると通知する）。`Explore` ではなく書き込めるエージェントで動かし（`Explore` は読み取り専用で、`general-purpose` ならセッションの MCP サーバーをそのまま使える）、コンテキストは本文に展開せずファイルへの参照で渡す。モデルは、Project ワーカーも含めてロールごとに、`Agent` 呼び出しの `model`（`opus`、`sonnet`、`haiku`、`fable` のいずれか）と `effort` で明示する。ロールの値 `<model> <effort>`（例: `opus high`）は、`model: "opus"` と `effort: "high"` に読み替える。`/base-init` は `~/.claude/rules/base-models.md` を書き出す。そのロールごとの行は、下のデフォルトと、振り分け先のスキル（`arena`、`swarm`、`interrogate`）のロールのモデルを上書きする。行のないロールはデフォルトのままにする。`inherit-parent` または `auto` の行があれば、そのロールは親のモデルで動かす。つまり `model` を省略し、`general-purpose` を起動する（`base-agent` のデフォルトは Opus 5.5 なので使わない）。コードのプレイブックはそれぞれ自分の行（`feature, refactoring`、`bug-fix`、`perf-issue`、`hillclimb`）を読み、文章と判断は `judgment and prose` を、些細な機械的編集は `swarm workers` を読む。ルールに `# defaults: 5` の行がなければ、古いセットアップで書かれたものである。その場合もルールの行には従い、`/base-init` を再実行するよう、セッションごとに一度ユーザーに伝える。
 
 - コード、文章、判断: `opus xhigh`。
 - 些細な機械的編集: `opus high`。
@@ -91,15 +91,23 @@ disable-model-invocation: true
 
 **Fable 5.2 は例外扱いにする。** パネル以外で動かすのは、ユーザーがこのタスクに名指ししたときか、同じブリーフで Opus 5.5 xhigh が 2 回チェックに失敗したときだけである。どちらの理由かを伝える。難しいというだけでは、理由にならない。
 
-**モデルを仕事に合わせる。** ロールの行かデフォルトを出発点にし、ファミリーは変えずに、仕事に必要なレベルを設定する。各ロールの開始レベルは、`/base-init` の予算で決まる。パネルの席は、書かれているレベルのままにする。それ以外のロールは、最も難しい仕事や最も微妙な仕事では xhigh を上限に 1 段階上げ、判断では 1 段階、決まりきった仕事では 2 段階以上下げる。xhigh を超えて動くロールはない。検証は常に `swarm workers` のモデルで動かし、デフォルトは `opus high` である。`agy <モデル ID>` の値は、下の agy の席の手順で動かす。それ以外で、ロールの行に Claude 以外のモデル（`gemini-*` など）があれば、`model` を省略してセッションのモデルで動かし、そのことを伝える。Agent ツールが拒否した `model` や `effort` の値は、二度と渡さない。その場合は、ロールの行またはデフォルト、呼び出し元のスキルのフォールバック、同じファミリーで最も近い有効な値、の順に試し、それでも駄目なら `model` を省略する。そうしたことは必ず伝える。
+**モデルを仕事に合わせる。** ロールの行かデフォルトを出発点にし、ファミリーは変えずに、仕事に必要なレベルを設定する。各ロールの開始レベルは、`/base-init` の予算で決まる。パネルの席は、書かれているレベルのままにする。それ以外のロールは、最も難しい仕事や最も微妙な仕事では xhigh を上限に 1 段階上げ、判断では 1 段階、決まりきった仕事では 2 段階以上下げる。xhigh を超えて動くロールはない。検証は常に `swarm workers` のモデルで動かし、デフォルトは `opus high` である。`agy` と `codex` の値は、下の外部 CLI の席の手順で動かす。それ以外で、ロールの行に Claude 以外のモデル（`gemini-*` など）があれば、`model` を省略してセッションのモデルで動かし、そのことを伝える。Agent ツールが拒否した `model` や `effort` の値は、二度と渡さない。その場合は、ロールの行またはデフォルト、呼び出し元のスキルのフォールバック、同じファミリーで最も近い有効な値、の順に試し、それでも駄目なら `model` を省略する。そうしたことは必ず伝える。
 
-**agy の席。** `agy gemini-4-neon-xhigh` のような値の席は、`Agent` ではなく Antigravity CLI の `agy -p` で動かす。モデル ID の最後のトークン（`-` で区切った最後）が推論レベルである。次の順に試し、最初に動いたもので席を埋める。どこまで下がったかと、その理由を必ず伝える。
+**外部 CLI の席。** `agy <モデル ID>`（例: `agy gemini-4-neon-xhigh`）と `codex <モデル> <レベル>`（例: `codex gpt-6.2-sol medium`）の値の席は、`Agent` ではなく、それぞれ Antigravity CLI の `agy -p` と Codex CLI の `codex exec` で動かす。agy ではモデル ID の最後のトークン（`-` で区切った最後）が、codex では最後のトークンが推論レベルである。ベンダーは、`agy gemini-*` が Google、`agy claude-*` が Claude、`codex` が OpenAI である。
 
-1. **書かれた agy のモデル。** 起動する前に `agy usage --json` を読む。そのモデルのグループ（`gemini-*` は `Gemini Models`、`claude-*` は `Claude and GPT models`）の `remaining_fraction` が、5 時間枠か週の枠のどちらかで 0.05 未満なら、使えないとみなして次へ進む。`agy` がない、ログインしていない（`agy login --status` が 0 以外）場合は、手順 3 へ進む。
-2. **agy の Claude Opus 5.5。** `agy claude-opus-5-5-<レベル>` で動かす。レベルは席のレベルとし、agy の Opus は `high` までなので、`xhigh` は `high` にする。残量の確かめ方は手順 1 と同じである。Gemini の席がこれに下がると、別ベンダーの席ではなくなる。そのことも伝える。
-3. **Claude Code（`inherit-parent`）。** `model` を省略し、`general-purpose` を起動する。
+**下がる順番。** 席の値が使えなければ、ルールの `fallback` の行の順に試し、最初に動いたもので席を埋める。行がなければ `fallback: agy gemini-4-neon, agy claude-opus-5-5, codex gpt-6.2-sol, claude-code` とする。各エントリは推論レベルを除いたモデルで、レベルは席のレベルを使う。そのリソースにそのレベルがなければ、それ以下で最も高いものにする（agy の Opus は `high` まで）。席の値と同じファミリーのエントリがリストにあれば、その次のエントリから試し、なければ先頭から試す。一度試したファミリーは飛ばす。`claude-code` は `inherit-parent` と同じで、`model` を省略して `general-purpose` を起動する。この下がり方は外部 CLI の席だけのもので、`Agent` で動く Claude の席には使わない。どこまで下がったかと、その理由を必ず伝える。別ベンダーの席が Claude に下がったら、そのことも伝える。
 
-起動は、席の作業場所（arena ならその候補のワークツリー）で、`Bash` の `run_in_background: true` を使って行う。ブリーフと出力のファイルは、作業場所の外（セッションの一時フォルダなど）に置き、`agy -p "$(cat <ブリーフ>)" --model <モデル ID> --output-format json --print-timeout 30m > <出力>.json` とする。ほかの席の `Agent` 呼び出しと同じメッセージで起動する。読み取り専用の席（審査員など）では、ブリーフに「ファイルを編集しないこと」と書き、終わったら `git status` で変更がないことを確かめる。終わったら JSON の `status` を見る。`SUCCESS` なら `response` を席の結果とする。`ERROR` で、`error` がクォータ切れ（`QUOTA_EXCEEDED` など）か使えないモデルを示すなら、次の手順で同じ席を起動し直す。それ以外の失敗も、1 回だけ次の手順で起動し直す。
+**使えるかの確かめ方。** 起動する前に確かめ、使えなければ次のエントリへ進む。
+
+- agy: `agy` がない、または `agy login --status` が 0 以外なら使えない。`agy usage --json` で、そのモデルのグループ（`gemini-*` は `Gemini Models`、`claude-*` は `Claude and GPT models`）の `remaining_fraction` が、5 時間枠か週の枠のどちらかで 0.05 未満なら使えない。
+- codex: `codex` がない、または `codex login status` が失敗するなら使えない。`~/.codex/sessions/` の最も新しい `.jsonl` にある最後の `rate_limits` で、`primary`（5 時間枠）か `secondary`（週の枠）の `used_percent` が 95 以上か、`rate_limit_reached_type` が空でなければ使えない。
+
+**起動。** 席の作業場所（arena ならその候補のワークツリー）で、`Bash` の `run_in_background: true` を使い、ほかの席の `Agent` 呼び出しと同じメッセージで起動する。ブリーフと出力のファイルは、作業場所の外（セッションの一時フォルダなど）に置く。
+
+- agy: `agy -p "$(cat <ブリーフ>)" --model <モデル ID> --output-format json --print-timeout 30m > <出力>.json`。読み取り専用の席（審査員など）では、ブリーフに「ファイルを編集しないこと」と書き、終わったら `git status` で変更がないことを確かめる。
+- codex: `codex exec "$(cat <ブリーフ>)" -m <モデル> -c model_reasoning_effort=<レベル> -s <サンドボックス> -C <作業場所> --skip-git-repo-check --json -o <出力>.txt < /dev/null > <出力>.jsonl`。サンドボックスは、読み取り専用の席では `read-only`、それ以外では `workspace-write` にする。`--ephemeral` は付けない（付けると、次の残量の確認に使う記録が残らない）。
+
+**結果の読み方。** agy は JSON の `status` が `SUCCESS` なら `response` を、codex は終了コードが 0 で `turn.completed` のイベントがあれば `<出力>.txt` を、席の結果とする。agy の `ERROR`、codex の `turn.failed` や `error` のイベント、0 以外の終了コードは失敗である。クォータ切れか使えないモデルを示す失敗なら、次のエントリで同じ席を起動し直す。それ以外の失敗も、1 回だけ次のエントリで起動し直す。
 
 サブエージェントの仕事は、すべてあなたの責任である。diff をレビューし、要約は自分で書く。セカンドオピニオンとは、同じプロンプトを別のベンダーのモデルにかけることを言う。
 
