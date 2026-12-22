@@ -121,4 +121,4 @@ disable-model-invocation: true
 
 タスクに合うプレイブックを選び、`playbooks/<title>.md`（title はケバブケース）でステップを開く。最初に、そのステップを `TodoWrite` にコピーする。セッションに `TodoWrite` がなければ、返信の中にリストを書き、フェーズごとに更新する。大きい仕事、横断的な仕事、無人の仕事、どのプレイブックにも合わないタスクは、**figure-it-out** スキル（`${CLAUDE_PLUGIN_ROOT}/skills/figure-it-out/SKILL.md`）に回す。
 
-Investigation、Bug fix、Perf issue、Hillclimb、Runtime forensics、Trace forensics、Feature、Refactoring、Prototype、Visual parity、Authoring a skill、Eval、Babysit、Shipping、Autonomous run、Autopilot-full、Autopilot-stack、Session pickup、Pause safely、Multi-phase plan、Worktree cleanup、Opening a PR。
+Investigation、Bug fix、Perf issue、Hillclimb、Runtime forensics、Trace forensics、Feature、Refactoring、Prototype、Visual parity、Authoring a skill、Eval、Babysit、Shipping、Autonomous run、Autopilot-full、Autopilot-stack、Session pickup、Pause safely、Multi-phase plan、Issues from specs、Worktree cleanup、Opening a PR。

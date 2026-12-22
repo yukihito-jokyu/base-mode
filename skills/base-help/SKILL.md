@@ -125,6 +125,7 @@ pstack にないもの:
 - 「安全に一時停止して」なら Pause safely が動く。
 - 「このキューを完全オートパイロットで」なら Autopilot-full が動く。「オートパイロットで。ただしマージはしないで」なら Autopilot-stack が動く。
 - 「eval プレイブックを実行して」なら Eval が動く。
+- 「設計書から issue を作って」なら [Issues from specs](../base-mode/playbooks/issues-from-specs.md) が動く。要件定義書や設計書から issue の下書きを作り、ユーザーが承認するまで登録しない。登録先のデフォルトは GitHub Issues である。Markdown 以外の設計書は、変換してから読む。
 
 `/base-mode` がないと、「この PR を babysit して」のような言い方で、同じ仕事をする Cursor 自身のスキルが動くことがある。すべてのプレイブックは、[`base-mode`](../base-mode/SKILL.md) のプレイブックの節に載っている。[ガイドの 6 ページ目](../../docs/guide/06-verify-and-ship.md)では、PR を開く、babysit する、ランドする方法を扱う。
 
